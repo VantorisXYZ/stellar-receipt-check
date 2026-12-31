@@ -24,7 +24,7 @@ const types = {
 };
 createServer(async (req, res) => {
   try {
-    const name = files[req.url];
+    const name = files[req.url.split("?")[0]];
     if (typeof name !== "string") throw Error();
     const b = await readFile(new URL(name, import.meta.url));
     res.writeHead(200, {
