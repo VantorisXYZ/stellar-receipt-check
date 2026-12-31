@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self' https://horizon-testnet.stellar.org; form-action 'none'; base-uri 'none'; object-src 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Vantoris | Stellar receipt check</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <strong><img src="./mark.svg" alt="" /> Vantoris</strong
+      ><span class="network">Stellar Testnet</span>
+    </header>
+    <main>
+      <p class="tag">Payment verification &nbsp; / &nbsp; XLM</p>
+      <h1>Does this receipt match?</h1>
+      <p class="sub">
+        Compare a Stellar payment with the order you expected. No wallet
+        connection needed.
+      </p>
+      <div class="grid">
+        <section class="paper">
+          <h2>Order details</h2>
+          <div class="tabs">
+            <button id="good" type="button">Matching example</button
+            ><button id="wrong" type="button">Wrong memo</button>
+          </div>
+          <form id="form" autocomplete="off">
+            <label
+              >Transaction hash<input
+                id="id"
+                required
+                spellcheck="false"
+                maxlength="64"
+            /></label>
+            <label
+              >Expected payer<input
+                id="sender"
+                required
+                spellcheck="false"
+                maxlength="56"
+            /></label>
+            <label
+              >Expected recipient<input
+                id="receiver"
+                required
+                spellcheck="false"
+                maxlength="56"
+            /></label>
+            <div class="pair">
+              <label
+                >Amount in XLM<input
+                  id="amount"
+                  required
+                  inputmode="decimal" /></label
+              ><label
+                >Text memo<input id="ref" required maxlength="28"
+              /></label>
+            </div>
+            <button id="run">Check on Stellar <span>→</span></button>
+          </form>
+        </section>
+        <section class="result" aria-live="polite">
+          <div class="top">
+            <span class="tag">Receipt report</span><span id="total"></span>
+          </div>
+          <h2 id="outcome">Ready to check</h2>
+          <p id="message">
+            Select an example or enter an order and transaction hash.
+          </p>
+          <div id="checks"></div>
+          <div id="source"></div>
+          <p class="foot">
+            Read-only · Only the transaction hash is sent to Horizon. Keep your
+            secret key private.
+          </p>
+        </section>
+      </div>
+      <footer>
+        Checks one direct XLM payment between G addresses. A match does not
+        establish who owns a wallet or whether a receipt has been used before.
+        Testnet only.
+      </footer>
+    </main>
+    <script type="module" src="./ui.mjs"></script>
+  </body>
+</html>
