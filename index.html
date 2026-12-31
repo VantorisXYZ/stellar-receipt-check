@@ -5,89 +5,181 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' https://horizon-testnet.stellar.org; form-action 'none'; base-uri 'none'; object-src 'none'"
+      content="default-src 'self';connect-src 'self' https://horizon-testnet.stellar.org; form-action 'none'; base-uri 'none'; object-src 'none'"
     />
     <meta name="referrer" content="no-referrer" />
-    <title>Vantoris | Stellar receipt check</title>
+    <title>Vantoris | Stellar Reconcile</title>
     <link rel="icon" href="./mark.svg" />
+    <link
+      rel="preload"
+      href="./inter.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <header>
-      <strong><img src="./mark.svg" alt="" /> Vantoris</strong
-      ><span class="network">Stellar Testnet</span>
-    </header>
-    <main>
-      <p class="tag">Payment verification &nbsp; / &nbsp; XLM</p>
-      <h1>Does this receipt match?</h1>
-      <p class="sub">
-        Compare a Stellar payment with the order you expected. No wallet
-        connection needed.
-      </p>
-      <div class="grid">
-        <section class="paper">
-          <h2>Order details</h2>
-          <div class="tabs">
-            <button id="good" type="button">Matching example</button
-            ><button id="wrong" type="button">Wrong memo</button>
-          </div>
-          <form id="form" autocomplete="off">
-            <label
-              >Transaction hash<input
-                id="id"
-                required
-                spellcheck="false"
-                maxlength="64"
-            /></label>
-            <label
-              >Expected payer<input
-                id="sender"
-                required
-                spellcheck="false"
-                maxlength="56"
-            /></label>
-            <label
-              >Expected recipient<input
-                id="receiver"
-                required
-                spellcheck="false"
-                maxlength="56"
-            /></label>
-            <div class="pair">
-              <label
-                >Amount in XLM<input
-                  id="amount"
-                  required
-                  inputmode="decimal" /></label
-              ><label
-                >Text memo<input id="ref" required maxlength="28"
-              /></label>
-            </div>
-            <button id="run">Check on Stellar <span>→</span></button>
-          </form>
-        </section>
-        <section class="result" aria-live="polite">
-          <div class="top">
-            <span class="tag">Receipt report</span><span id="total"></span>
-          </div>
-          <h2 id="outcome">Ready to check</h2>
-          <p id="message">
-            Select an example or enter an order and transaction hash.
-          </p>
-          <div id="checks"></div>
-          <div id="source"></div>
-          <p class="foot">
-            Read-only · Only the transaction hash is sent to Horizon. Keep your
-            secret key private.
-          </p>
-        </section>
+      <div class="wrap bar">
+        <a class="brand" href="./"><img src="mark.svg" alt="" />Vantoris</a>
+        <nav>
+          <a href="#inbox" id="homeLink"><i data-icon="rows-3"></i>Reconcile</a
+          ><a href="#receipt" id="receiptLink"
+            ><i data-icon="scan-line"></i>Receipt check</a
+          ><button id="guide"><i data-icon="circle-help"></i>Guide</button>
+        </nav>
+        <div class="push network">
+          <span class="dot"></span> Stellar Testnet
+        </div>
+        <a
+          class="src"
+          aria-label="View source on GitHub"
+          title="View source on GitHub"
+          href="https://github.com/VantorisXYZ/stellar-receipt-check"
+          target="_blank"
+          rel="noreferrer"
+          ><i data-icon="code-xml"></i
+        ></a>
       </div>
+    </header>
+    <main class="wrap">
+      <div id="desk">
+        <div class="head">
+          <div>
+            <h1>Payment reconciliation</h1>
+            <div class="meta">
+              <button id="account" title="Copy receiving account"></button
+              ><span id="connection" role="status">Connecting to Horizon…</span
+              ><button
+                id="refresh"
+                title="Refresh payments"
+                aria-label="Refresh payments"
+              >
+                <i data-icon="refresh-cw"></i>
+              </button>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="import">
+              <i data-icon="upload"></i>Import orders</button
+            ><button class="btn primary" id="export" disabled>
+              <i data-icon="download"></i>Export report
+            </button>
+          </div>
+        </div>
+        <div id="notice" hidden></div>
+        <div id="panel" hidden>
+          <div id="summary" class="summary"></div>
+          <div class="grid">
+            <section class="box table">
+              <div class="line title">
+                <h2>Order inbox</h2>
+                <span class="counter" id="count"></span
+                ><button id="reset" hidden class="push inline">Load demo</button
+                ><span id="demo" class="push label">Demo batch</span>
+              </div>
+              <div class="line tools">
+                <div id="filters"></div>
+                <label class="find"
+                  ><i data-icon="search"></i
+                  ><input
+                    aria-label="Search orders"
+                    id="search"
+                    type="search"
+                    placeholder="Search"
+                /></label>
+              </div>
+              <div id="ledger"></div>
+              <div id="scope"></div>
+            </section>
+            <aside class="box" id="detail" aria-label="Order details"></aside>
+          </div>
+        </div>
+      </div>
+      <section id="lookup" hidden>
+        <h1>Receipt check</h1>
+        <p>Compare one direct XLM transfer with the order you expected.</p>
+        <div class="grid">
+          <section class="box paper">
+            <h2>Order details</h2>
+            <div class="tabs">
+              <button id="good" type="button">Matching example</button
+              ><button id="wrong" type="button">Wrong memo</button>
+            </div>
+            <form id="form" autocomplete="off">
+              <label
+                >Transaction hash<input
+                  id="id"
+                  required
+                  spellcheck="false"
+                  maxlength="64"
+              /></label>
+              <label
+                >Expected payer<input
+                  id="sender"
+                  required
+                  spellcheck="false"
+                  maxlength="56"
+              /></label>
+              <label
+                >Expected recipient<input
+                  id="receiver"
+                  required
+                  spellcheck="false"
+                  maxlength="56"
+              /></label>
+              <div class="pair">
+                <label
+                  >Amount in XLM<input
+                    id="amount"
+                    required
+                    inputmode="decimal" /></label
+                ><label
+                  >Text memo<input id="ref" required maxlength="28"
+                /></label>
+              </div>
+              <button class="btn primary" id="run">
+                Check on Stellar <span>→</span>
+              </button>
+            </form>
+          </section>
+          <section class="box result" aria-live="polite">
+            <div class="top">
+              <span class="tag">Receipt report</span><span id="total"></span>
+            </div>
+            <h2 id="outcome">Ready to check</h2>
+            <p id="message">
+              Select an example or enter an order and transaction hash.
+            </p>
+            <div id="checks"></div>
+            <div id="source"></div>
+            <p class="foot">
+              Read-only · Only the transaction hash is sent to Horizon. Keep
+              your secret key private.
+            </p>
+          </section>
+        </div>
+      </section>
       <footer>
-        Checks one direct XLM payment between G addresses. A match does not
-        establish who owns a wallet or whether a receipt has been used before.
-        Testnet only.
+        <span
+          ><i data-icon="shield-check"></i>Read-only · Test XLM only · No wallet
+          required</span
+        ><button id="method">
+          How matching works <i data-icon="arrow-up-right"></i>
+        </button>
       </footer>
     </main>
+    <dialog id="modal">
+      <div class="line">
+        <h2 id="modalTitle"></h2>
+        <button id="close" class="push" aria-label="Close">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <div id="toast" hidden role="status"></div>
     <script type="module" src="./ui.mjs"></script>
   </body>
 </html>
